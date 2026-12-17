@@ -83,6 +83,11 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .sw label{width:36px;height:36px;border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);position:relative;overflow:hidden;display:block}
 .sw label input{opacity:0;position:absolute;inset:0;width:100%;height:100%;padding:0}
 .facebox{display:flex;align-items:center;gap:14px}
+.facecv{width:120px;height:120px;border-radius:50%;flex:none;box-shadow:0 3px 12px #0002;touch-action:none;cursor:grab;background:#f6e6ea}
+.fedit{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:10px;font-size:14px;color:#7a4a5a}
+.fedit label{display:flex;align-items:center;gap:8px}
+.fedit input[type=range]{width:140px;accent-color:var(--rose);padding:0;border:0}
+.fedit input[type=checkbox]{width:20px;height:20px;accent-color:var(--rose);padding:0}
 .face{width:74px;height:74px;border-radius:50%;background:#f6e6ea center/cover;border:3px solid #fff;box-shadow:0 3px 12px #0002;flex:none;display:grid;place-items:center;color:#c8a2ae;font-size:12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 18px;border-radius:14px;background:#f6e6ea;color:var(--deep);font-size:15px;position:relative;overflow:hidden}
 .btn input{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0}
@@ -233,7 +238,7 @@ const scene=new T.Scene();
 const cam=new T.PerspectiveCamera(50,1,.05,300);scene.add(cam);
 const ctl=new T.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.minDistance=1;ctl.maxDistance=34;ctl.maxPolarAngle=1.52;ctl.enablePan=false;
 let W=0,H=0,mode='title';
-function resize(){const pr=Math.min(devicePixelRatio||1,1.75);W=Math.round(innerWidth*pr/2)*2;H=Math.round(innerHeight*pr/2)*2;R.setSize(W,H,false);cam.aspect=W/H;applyOffset()}
+function resize(){const pr=Math.min(devicePixelRatio||1,1.75);W=Math.round(innerWidth*pr/2)*2;H=Math.round(innerHeight*pr/2)*2;R.setSize(W,H,false);cam.aspect=W/H;applyOffset();if(typeof SPRITES!=='undefined')SPRITES.forEach(pxSize)}
 function applyOffset(){cam.clearViewOffset();if(mode==='setup'&&innerWidth<900)cam.setViewOffset(W,H,0,H*.24,W,H);else if(mode==='setup')cam.setViewOffset(W,H,W*.17,0,W,H);cam.updateProjectionMatrix()}
 const K=()=>cam.aspect<1?Math.min(2.2,.78/cam.aspect):1;
 
@@ -338,7 +343,7 @@ function makeChar(cfg,img,mic){
   const g=new T.Group(),body=new T.Group();g.add(body);
   const P={g,body,legs:[],arms:[],head:null,skirt:null,meshes:[],dress:cfg.outfit==='dress'};
   const add=(geo,m,x,y,z,par=body)=>{const me=new T.Mesh(geo,m);me.position.set(x,y,z);me.castShadow=true;par.add(me);P.meshes.push(me);return me};
-  const cloth=M(cfg.color,{roughness:.5}),skin=M('#f8dccb',{roughness:.7}),hairM=M(cfg.hair,{roughness:.65}),wht=M('#ffffff'),blk=M('#16151a',{roughness:.3});
+  const cloth=M(cfg.color,{roughness:.5}),skin=M(cfg.skin||'#f8dccb',{roughness:.7}),hairM=M(cfg.hair,{roughness:.65}),wht=M('#ffffff'),blk=M('#16151a',{roughness:.3});
   if(cfg.outfit==='tux'){
     for(const s of[-1,1]){const l=new T.Group();l.position.set(s*.075,.42,0);body.add(l);add(new T.CylinderGeometry(.066,.06,.38,12),cloth,0,-.19,0,l);add(new T.BoxGeometry(.11,.06,.19),blk,0,-.39,.035,l);P.legs.push(l)}
     add(new T.CylinderGeometry(.15,.175,.38,22),cloth,0,.6,0);
@@ -371,21 +376,35 @@ function animChar(P,ph,amt,t){P.body.position.y=Math.abs(Math.sin(ph))*.035*amt+
 
 // labels (sprites, so they show in photos & recordings)
 function labelTex(text,bg,fg,fs,padX,h){const c=document.createElement('canvas'),g=c.getContext('2d');g.font=`700 ${fs}px "Gowun Batang"`;const w=Math.min(1000,Math.ceil(g.measureText(text).width)+padX*2);c.width=w;c.height=h;g.font=`700 ${fs}px "Gowun Batang"`;g.fillStyle=bg;g.beginPath();g.roundRect?g.roundRect(0,0,w,h,h/2):g.rect(0,0,w,h);g.fill();g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+2);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return{t,w,h}}
-function makeSprite(text,bg,fg,fs,ph,worldH){const{t,w,h}=labelTex(text,bg,fg,fs,ph,Math.round(fs*1.7));const s=new T.Sprite(new T.SpriteMaterial({map:t,depthWrite:false,transparent:true}));s.scale.set(worldH*w/h,worldH,1);s.renderOrder=5;return s}
-function bubbleSprite(text){const c=document.createElement('canvas'),g=c.getContext('2d'),fs=40;g.font=`${fs}px "Gowun Batang"`;const lines=wrap(g,text,560).slice(0,3);const w=Math.max(...lines.map(l=>g.measureText(l).width))+56,h=lines.length*54+46;c.width=w;c.height=h+26;g.font=`${fs}px "Gowun Batang"`;g.fillStyle='#fffaf3';g.strokeStyle='#e7c39a';g.lineWidth=4;g.beginPath();g.roundRect?g.roundRect(3,3,w-6,h-6,28):g.rect(3,3,w-6,h-6);g.fill();g.stroke();g.beginPath();g.moveTo(w/2-16,h-4);g.lineTo(w/2,h+22);g.lineTo(w/2+16,h-4);g.fill();g.fillStyle='#4a3a40';g.textAlign='center';lines.forEach((l,i)=>g.fillText(l,w/2,48+i*54));const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;const s=new T.Sprite(new T.SpriteMaterial({map:t,depthWrite:false,transparent:true}));const k=.0022;s.scale.set(c.width*k,c.height*k,1);s.renderOrder=6;return s}
+const SPRITES=new Set();
+function pxSize(s){const k=.9326/innerHeight;s.scale.set(s.userData.pw*k,s.userData.ph*k,1)}
+function screenSprite(c,pxPerCanvas,order){const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;const s=new T.Sprite(new T.SpriteMaterial({map:t,depthWrite:false,transparent:true,sizeAttenuation:false}));s.center.set(.5,0);s.userData={pw:c.width*pxPerCanvas,ph:c.height*pxPerCanvas};pxSize(s);s.renderOrder=order;SPRITES.add(s);return s}
+function dropSprite(s){if(!s)return;SPRITES.delete(s);s.parent&&s.parent.remove(s);s.material.map.dispose();s.material.dispose()}
+const RCOL={L:'#c8577a',R:'#9a6cc4',mc:'#5b7fc7',guest:'#8a6a75'};
+function makeTag(text,role){const c=document.createElement('canvas'),g=c.getContext('2d'),fs=30;g.font=`700 ${fs}px "Gowun Batang"`;const w=Math.ceil(g.measureText(text).width)+44,h=52;c.width=w;c.height=h;g.font=`700 ${fs}px "Gowun Batang"`;
+  g.fillStyle='rgba(255,250,247,.92)';g.strokeStyle=RCOL[role]||RCOL.guest;g.lineWidth=2.5;g.beginPath();g.roundRect?g.roundRect(2,2,w-4,h-4,(h-4)/2):g.rect(2,2,w-4,h-4);g.fill();g.stroke();
+  g.fillStyle=RCOL[role]||RCOL.guest;g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+1);return screenSprite(c,.42,5)}
+function bubbleSprite(text,name,role){const c=document.createElement('canvas'),g=c.getContext('2d'),fs=36,nf=24,col=RCOL[role]||RCOL.guest;g.font=`${fs}px "Gowun Batang"`;const lines=wrap(g,text,470).slice(0,3);g.font=`700 ${nf}px "Gowun Batang"`;const nw=g.measureText(name).width;g.font=`${fs}px "Gowun Batang"`;
+  const w=Math.ceil(Math.max(nw+40,...lines.map(l=>g.measureText(l).width)))+52,h=lines.length*48+66,tail=20;c.width=w+8;c.height=h+tail+6;g.translate(4,2);
+  g.shadowColor='rgba(120,50,70,.18)';g.shadowBlur=8;const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#fdeef2');g.fillStyle=gr;
+  const path=()=>{g.beginPath();const r=24;g.moveTo(r,0);g.lineTo(w-r,0);g.quadraticCurveTo(w,0,w,r);g.lineTo(w,h-r);g.quadraticCurveTo(w,h,w-r,h);g.lineTo(w/2+12,h);g.lineTo(w/2,h+tail);g.lineTo(w/2-12,h);g.lineTo(r,h);g.quadraticCurveTo(0,h,0,h-r);g.lineTo(0,r);g.quadraticCurveTo(0,0,r,0);g.closePath()};
+  path();g.fill();g.shadowBlur=0;g.strokeStyle=col;g.lineWidth=2.5;g.stroke();
+  g.strokeStyle='rgba(201,164,106,.55)';g.lineWidth=1;g.beginPath();g.roundRect?g.roundRect(6,6,w-12,h-12,19):g.rect(6,6,w-12,h-12);g.stroke();
+  g.fillStyle=col;g.font=`700 ${nf}px "Gowun Batang"`;g.textAlign='center';g.fillText('♡ '+name,w/2,36);
+  g.fillStyle='#4a3040';g.font=`${fs}px "Gowun Batang"`;lines.forEach((l,i)=>g.fillText(l,w/2,82+i*48));return screenSprite(c,.42,6)}
 function wrap(g,text,maxW){const out=[];let cur='';for(const ch of[...text]){if(g.measureText(cur+ch).width>maxW&&cur){const sp=cur.lastIndexOf(' ');if(sp>cur.length*.5){out.push(cur.slice(0,sp));cur=cur.slice(sp+1)+ch}else{out.push(cur);cur=ch}}else cur+=ch}if(cur)out.push(cur);return out}
 
 // avatars
 const AV=new Map();
 function avSet(id,o){let a=AV.get(id);if(!a){a={id,ph:0,tgt:null,bubT:0};AV.set(id,a)}
-  const cfg=o.cfg,mic=o.role==='mc',key=[cfg.outfit,cfg.color,cfg.hair,cfg.face||'',mic].join('|');
+  const cfg=o.cfg,mic=o.role==='mc',key=[cfg.outfit,cfg.color,cfg.hair,cfg.face||'',cfg.skin||'',mic].join('|');
   if(a.key!==key){a.key=key;const img=imgOf(cfg.face,()=>{if(a.key===key){a.key='';avSet(id,{...o})}});const old=a.P;let pos=null,ry=0;if(old){pos=old.g.position.clone();ry=old.g.rotation.y;scene.remove(old.g);old.g.traverse(m=>{m.geometry&&m.geometry.dispose();m.material&&m.material.map&&m.material.map.dispose()})}
     a.P=makeChar(cfg,img,mic);scene.add(a.P.g);if(pos){a.P.g.position.copy(pos);a.P.g.rotation.y=ry}a.tagName=null;a.tag=null;a.bub=null}
   a.cfg=cfg;a.role=o.role;a.npc=!!o.npc;a.name=o.name||'';a.voice=o.role==='L'?360:o.role==='R'?440:o.role==='mc'?(o.npc?250:300):300+hash(id)%180;
-  const want=MP&&a.name?a.name:null;if(a.tagName!==want){if(a.tag){a.P.g.remove(a.tag);a.tag.material.map.dispose()}a.tag=null;a.tagName=want;if(want){a.tag=makeSprite(want,'rgba(255,255,255,.88)',o.role==='L'||o.role==='R'?'#c8577a':o.role==='mc'?'#4a6aa0':'#5b2a3a',34,22,.17);a.tag.position.y=1.58;a.P.g.add(a.tag)}}
+  const want=MP&&a.name?a.name:null;if(a.tagName!==want){dropSprite(a.tag);a.tag=null;a.tagName=want;if(want){a.tag=makeTag(want,o.role);a.tag.position.y=1.42;a.P.g.add(a.tag)}}
   return a}
 function avDel(id){const a=AV.get(id);if(!a)return;scene.remove(a.P.g);a.P.g.traverse(m=>{m.geometry&&m.geometry.dispose();m.material&&m.material.map&&m.material.map.dispose()});AV.delete(id)}
-function avBubble(id,text){const a=AV.get(id);if(!a)return;if(a.bub){a.P.g.remove(a.bub);a.bub.material.map.dispose()}a.bub=bubbleSprite(text);a.bub.position.y=1.95;a.P.g.add(a.bub);a.bubT=4.5}
+function avBubble(id,text){const a=AV.get(id);if(!a)return;dropSprite(a.bub);a.bub=bubbleSprite(text,a.name||ROLE[a.role]||'',a.role);a.bub.position.y=1.42;a.P.g.add(a.bub);a.bubT=4.5;if(a.tag)a.tag.visible=false}
 const scaleOf=r=>{const s=SET();return r!=='L'&&r!=='R'?.97:(s.taller===r?1:1-s.diff/170)};
 
 const silMat=new T.MeshBasicMaterial({color:'#1a0f18'}),silVeil=new T.MeshBasicMaterial({color:'#2a1420',transparent:true,opacity:.75,side:T.DoubleSide});
@@ -413,11 +432,13 @@ const dTex=new T.CanvasTexture(dcv);dTex.encoding=T.sRGBEncoding;
 const dlg=new T.Mesh(new T.PlaneGeometry(1,DH/DW),new T.MeshBasicMaterial({map:dTex,transparent:true,depthTest:false,depthWrite:false}));dlg.renderOrder=1000;dlg.visible=false;cam.add(dlg);
 const SPK={mc:'#5b7fc7',L:'#c8577a',R:'#a77bd0',guest:'#8a6a75'};
 let dKey='';
-function drawDlg(name,role,text,done,blinkOn){const k=name+'|'+text+'|'+done+'|'+blinkOn;if(k===dKey)return;dKey=k;dg.clearRect(0,0,DW,DH);
-  dg.shadowColor='rgba(90,40,60,.25)';dg.shadowBlur=18;dg.fillStyle='#fffaf0';dg.beginPath();dg.roundRect?dg.roundRect(16,52,DW-32,DH-68,44):dg.rect(16,52,DW-32,DH-68);dg.fill();dg.shadowBlur=0;dg.strokeStyle='#ecd0a8';dg.lineWidth=5;dg.stroke();
-  dg.font='700 38px "Gowun Batang"';const nw=dg.measureText(name).width+52;dg.fillStyle=SPK[role]||SPK.guest;dg.beginPath();dg.roundRect?dg.roundRect(56,16,nw,66,33):dg.rect(56,16,nw,66);dg.fill();dg.fillStyle='#fff';dg.textBaseline='middle';dg.fillText(name,82,51);
+function heartPath(g,x,y,s){g.beginPath();g.moveTo(x,y+s*.35);g.bezierCurveTo(x,y,x-s*.5,y,x-s*.5,y+s*.35);g.bezierCurveTo(x-s*.5,y+s*.65,x,y+s*.8,x,y+s);g.bezierCurveTo(x,y+s*.8,x+s*.5,y+s*.65,x+s*.5,y+s*.35);g.bezierCurveTo(x+s*.5,y,x,y,x,y+s*.35);g.fill()}
+function drawDlg(name,role,text,done,blinkOn){const k=name+'|'+text+'|'+done+'|'+blinkOn;if(k===dKey)return;dKey=k;dg.clearRect(0,0,DW,DH);const col=RCOL[role]||RCOL.guest;
+  dg.shadowColor='rgba(90,40,60,.22)';dg.shadowBlur=20;const gr=dg.createLinearGradient(0,52,0,DH);gr.addColorStop(0,'rgba(255,255,255,.97)');gr.addColorStop(1,'rgba(253,236,241,.97)');dg.fillStyle=gr;dg.beginPath();dg.roundRect?dg.roundRect(16,52,DW-32,DH-68,30):dg.rect(16,52,DW-32,DH-68);dg.fill();dg.shadowBlur=0;dg.strokeStyle=col;dg.lineWidth=3;dg.stroke();
+  dg.strokeStyle='rgba(201,164,106,.6)';dg.lineWidth=1.5;dg.beginPath();dg.roundRect?dg.roundRect(28,64,DW-56,DH-92,22):dg.rect(28,64,DW-56,DH-92);dg.stroke();
+  dg.font='700 36px "Gowun Batang"';const nw=dg.measureText(name).width+56;dg.fillStyle=col;dg.beginPath();dg.roundRect?dg.roundRect(60,20,nw,62,31):dg.rect(60,20,nw,62);dg.fill();dg.fillStyle='#fff';dg.textBaseline='middle';dg.fillText(name,88,52);
   dg.font='54px "Gowun Batang"';dg.fillStyle='#4a3a40';dg.textBaseline='alphabetic';wrap(dg,text,DW-150).slice(0,3).forEach((l,i)=>dg.fillText(l,70,152+i*66));
-  if(done&&blinkOn){dg.fillStyle='#e0a060';dg.beginPath();dg.moveTo(DW-86,DH-52);dg.lineTo(DW-62,DH-52);dg.lineTo(DW-74,DH-36);dg.fill()}dTex.needsUpdate=true}
+  if(done&&blinkOn){dg.fillStyle=col;heartPath(dg,DW-76,DH-64,26)}dTex.needsUpdate=true}
 function placeDlg(bottomPx){const d=.5,h=2*d*Math.tan(cam.fov*Math.PI/360),w=h*cam.aspect,bw=Math.min(w*.95,h*1.25);dlg.scale.set(bw,bw,1);dlg.position.set(0,-h/2+bw*(DH/DW)/2+h*(bottomPx/innerHeight),-d)}
 
 // ---------- film ----------
@@ -435,9 +456,17 @@ function drawIdle(){fx.clearRect(0,0,FW,FH);card('idle',1,9);filmTex.needsUpdate
 let plan=[],filmDur=0,curIdx=-1;
 function mediaList(){return MP?(MP.media||[]):S.media}
 function buildPlan(){plan=[{k:'title',d:4}];mediaList().forEach((m,i)=>plan.push({k:m.type,m,d:m.type==='video'?Math.max(1.5,Math.min(8,m.dur||8)):4,i}));plan.push({k:'end',d:4.5});let t=0;plan.forEach(p=>{p.s=t;t+=p.d});filmDur=t}
+const blurA=document.createElement('canvas'),blurB=document.createElement('canvas');blurA.width=40;blurA.height=23;blurB.width=160;blurB.height=90;
+function fitMedia(src,sw,sh,u,dir,a,still){if(!sw||!sh)return;
+  if(sw/sh>=1.25){cover(src,sw,sh,still?1.04+.12*u:1.02,still?dir*(u-.5)*.8:0,still?(.5-u)*.4:0,a);return}
+  // tall or square: blurred fill behind, whole picture in front
+  const ga=blurA.getContext('2d'),gb=blurB.getContext('2d'),r=Math.max(40/sw,23/sh);ga.drawImage(src,(40-sw*r)/2,(23-sh*r)/2,sw*r,sh*r);gb.imageSmoothingQuality='high';gb.drawImage(blurA,0,0,160,90);
+  fx.globalAlpha=a;fx.imageSmoothingQuality='high';fx.drawImage(blurB,-40,-24,FW+80,FH+48);fx.fillStyle='rgba(60,25,40,.28)';fx.fillRect(0,0,FW,FH);
+  const z=still?1+.05*u:1,k=Math.min((FW*.9)/sw,(FH*.9)/sh)*z,w=sw*k,h=sh*k,x=(FW-w)/2,y=(FH-h)/2;
+  fx.shadowColor='rgba(40,10,25,.45)';fx.shadowBlur=30;fx.fillStyle='#fff';fx.fillRect(x-8,y-8,w+16,h+16);fx.shadowBlur=0;fx.drawImage(src,x,y,w,h);fx.globalAlpha=1}
 function drawItem(p,lt,a){if(p.k==='title'||p.k==='end')return card(p.k,a,lt);const u=lt/p.d;
-  if(p.k==='photo'){const dir=p.i%2?1:-1;cover(p.m.el,p.m.el.naturalWidth,p.m.el.naturalHeight,1.04+.12*u,dir*(u-.5)*.8,(.5-u)*.4,a)}
-  else cover(p.m.el,p.m.el.videoWidth,p.m.el.videoHeight,1.02,0,0,a);
+  if(p.k==='photo')fitMedia(p.m.el,p.m.el.naturalWidth,p.m.el.naturalHeight,u,p.i%2?1:-1,a,true);
+  else fitMedia(p.m.el,p.m.el.videoWidth,p.m.el.videoHeight,u,0,a,false);
   fx.globalAlpha=a*clamp((lt-.6)*1.5,0,1)*clamp((p.d-lt)*1.5,0,1);fx.textAlign='left';fx.fillStyle='#fff';fx.shadowColor='rgba(0,0,0,.45)';fx.shadowBlur=14;fx.font='58px "Great Vibes"';fx.fillText('our little moments',70,FH-74);fx.font='24px "Gowun Batang"';fx.fillText(String(p.i+1).padStart(2,'0')+'  ·  '+nameOf('L')+' & '+nameOf('R'),74,FH-36);fx.shadowBlur=0;fx.globalAlpha=1}
 function renderFilm(t){fx.globalAlpha=1;fx.fillStyle='#000';fx.fillRect(0,0,FW,FH);
   let i=plan.findIndex(p=>t<p.s+p.d);if(i<0)i=plan.length-1;const p=plan[i],lt=t-p.s;
@@ -644,7 +673,37 @@ async function shrink(img,max,q){const r=Math.min(1,max/Math.max(img.width,img.h
 async function faceData(file){const img=await loadImg(URL.createObjectURL(file));const c=document.createElement('canvas');c.width=c.height=200;const r=Math.max(200/img.width,200/img.height),w=img.width*r,h=img.height*r;c.getContext('2d').drawImage(img,(200-w)/2,(200-h)/2,w,h);return c.toDataURL('image/jpeg',.85)}
 const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 
-function myInfo(){return{name:(S.myName.trim()||ROLE[S.role]).slice(0,12),role:S.role,cfg:{outfit:S.me.outfit,color:S.me.color,hair:S.me.hair,face:S.me.face||''}}}
+// ----- face: auto find + cutout + manual adjust -----
+const FE={};const MPV={fd:'@mediapipe/face_detection@0.4.1646425229',ss:'@mediapipe/selfie_segmentation@0.1.1675465747'};let FD=null,SS=null;
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
+async function mpFD(){if(FD)return FD;if(!window.FaceDetection)await loadScript(`https://cdn.jsdelivr.net/npm/${MPV.fd}/face_detection.js`);const fd=new FaceDetection({locateFile:f=>`https://cdn.jsdelivr.net/npm/${MPV.fd}/${f}`});fd.setOptions({model:'full',minDetectionConfidence:.45});await withTimeout(fd.initialize(),20000);FD=fd;return fd}
+async function mpSS(){if(SS)return SS;if(!window.SelfieSegmentation)await loadScript(`https://cdn.jsdelivr.net/npm/${MPV.ss}/selfie_segmentation.js`);const ss=new SelfieSegmentation({locateFile:f=>`https://cdn.jsdelivr.net/npm/${MPV.ss}/${f}`});ss.setOptions({modelSelection:0});await withTimeout(ss.initialize(),20000);SS=ss;return ss}
+const runMP=(m,image)=>withTimeout(new Promise(ok=>{m.onResults(ok);m.send({image})}),15000);
+async function faceLoad(k,file){const im=await loadImg(URL.createObjectURL(file));const r=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  const w=c.width,h=c.height,tall=h>w*1.3;const e=FE[k]={img:c,cx:w/2,cy:tall?h*.2:h*.45,size:tall?w*.5:Math.min(w,h)*.8,z:1,bg:false,mask:null,mr:null};
+  showStep(step);faceOut(k);const st=$('#fs'+k),say=m=>{if(st&&FE[k]===e)st.textContent=m};say('얼굴을 찾고 있어요…');
+  try{const fd=await mpFD();const res=await runMP(fd,c);const ds=(res.detections||[]).map(d=>d.boundingBox).filter(Boolean).sort((a,b)=>b.width*b.height-a.width*a.height);
+    if(ds[0]){const b=ds[0],bw=b.width*w,bh=b.height*h;e.cx=b.xCenter*w;e.cy=b.yCenter*h-bh*.08;e.size=Math.max(bw,bh)*1.35;e.skin=sampleSkin(c,b.xCenter*w,b.yCenter*h+bh*.12,bw*.22)}
+    say(ds[0]?'얼굴을 찾았어요! 배경 지우는 중…':'얼굴을 못 찾았어요. 직접 맞춰 주세요');
+    // cut out the person around the face
+    const R=Math.min(Math.max(e.size*1.9,200),Math.max(w,h)),rx=e.cx-R/2,ry=e.cy-R/2,rc=document.createElement('canvas');rc.width=rc.height=512;rc.getContext('2d').drawImage(c,-rx*512/R,-ry*512/R,w*512/R,h*512/R);
+    const ss=await mpSS();const sr=await runMP(ss,rc);if(sr&&sr.segmentationMask){const mc=document.createElement('canvas');mc.width=mc.height=512;const mg=mc.getContext('2d');mg.drawImage(sr.segmentationMask,0,0,512,512);
+      const d=mg.getImageData(192,192,128,128).data;let sum=0;for(let i=3;i<d.length;i+=4)sum+=d[i];if(sum/(d.length/4)>70){e.mask=mc;e.mr={x:rx,y:ry,w:R,h:R};e.bg=true}}
+    say(e.mask?'배경을 지웠어요. 크기와 위치는 직접 바꿀 수 있어요':ds[0]?'얼굴을 맞췄어요. 크기와 위치는 직접 바꿀 수 있어요':'얼굴을 못 찾았어요. 미리보기를 끌고 크기를 조절해 주세요')}
+  catch(er){say('자동 맞추기는 깃허브 페이지에서 돼요. 미리보기를 끌고 크기를 조절해 주세요')}
+  if(FE[k]===e){faceOut(k);const fe=$('#fe'+k);if(fe){fe.querySelector('[data-zoom]').value=e.z;const cb=fe.querySelector('[data-bg]');cb.disabled=!e.mask;cb.checked=e.bg}}}
+function sampleSkin(c,x,y,r){try{const d=c.getContext('2d').getImageData(Math.max(0,x-r),Math.max(0,y-r/2),Math.max(1,r*2),Math.max(1,r)).data;let R=0,G=0,B=0,n=0;for(let i=0;i<d.length;i+=4){const l=d[i]+d[i+1]+d[i+2];if(l<150||l>730)continue;R+=d[i];G+=d[i+1];B+=d[i+2];n++}if(n<10)return'';const f=v=>Math.round(Math.min(255,v/n*1.04+6)).toString(16).padStart(2,'0');return'#'+f(R)+f(G)+f(B)}catch(e){return''}}
+function faceCanvasOut(k){const e=FE[k],N=200,o=document.createElement('canvas');o.width=o.height=N;const g=o.getContext('2d'),s=e.size/e.z,sc=N/s,ox=e.cx-s/2,oy=e.cy-s/2;g.drawImage(e.img,-ox*sc,-oy*sc,e.img.width*sc,e.img.height*sc);
+  if(e.bg&&e.mask){const m0=document.createElement('canvas');m0.width=m0.height=N;m0.getContext('2d').drawImage(e.mask,(e.mr.x-ox)*sc,(e.mr.y-oy)*sc,e.mr.w*sc,e.mr.h*sc);const ms=document.createElement('canvas');ms.width=ms.height=56;const mg=ms.getContext('2d');mg.imageSmoothingQuality='high';mg.drawImage(m0,0,0,56,56);const m=document.createElement('canvas');m.width=m.height=N;const g2=m.getContext('2d');g2.imageSmoothingQuality='high';g2.drawImage(m0,0,0);g2.globalCompositeOperation='destination-in';g2.drawImage(ms,0,0,N,N);g.globalCompositeOperation='destination-in';g.drawImage(m,0,0);g.globalCompositeOperation='source-over'}return o}
+let faceT={};
+function faceOut(k){const e=FE[k];if(!e)return;const o=faceCanvasOut(k);facePreview(k,o);clearTimeout(faceT[k]);faceT[k]=setTimeout(()=>{let url=o.toDataURL('image/webp',.86);if(!url.startsWith('data:image/webp'))url=o.toDataURL('image/png');S[k].face=url;if(e.skin)S[k].skin=e.skin;refresh(k)},160)}
+function facePreview(k,o){const c=$('#fc'+k);if(!c)return;const g=c.getContext('2d');g.clearRect(0,0,240,240);g.save();g.beginPath();g.arc(120,120,118,0,7);g.clip();g.fillStyle=S[k].skin||'#f8dccb';g.fillRect(0,0,240,240);
+  if(!o&&FE[k])o=faceCanvasOut(k);if(o)g.drawImage(o,0,0,240,240);else if(S[k].face){const im=imgOf(S[k].face,()=>facePreview(k));if(im)g.drawImage(im,0,0,240,240)}else{g.fillStyle='#c8a2ae';g.font='26px "Gowun Batang"';g.textAlign='center';g.fillText('얼굴',120,130)}
+  g.restore();g.strokeStyle='#fff';g.lineWidth=5;g.beginPath();g.arc(120,120,116,0,7);g.stroke()}
+{let drag=null;$('#setup').addEventListener('pointerdown',e=>{const c=e.target.closest('[data-fc]');if(!c||!FE[c.dataset.fc])return;drag={k:c.dataset.fc,x:e.clientX,y:e.clientY,w:c.clientWidth};c.setPointerCapture(e.pointerId)});
+  $('#setup').addEventListener('pointermove',e=>{if(!drag)return;const fe=FE[drag.k],s=fe.size/fe.z,f=s/drag.w;fe.cx-=(e.clientX-drag.x)*f;fe.cy-=(e.clientY-drag.y)*f;drag.x=e.clientX;drag.y=e.clientY;faceOut(drag.k)});
+  const end=()=>drag=null;$('#setup').addEventListener('pointerup',end);$('#setup').addEventListener('pointercancel',end)}
+function myInfo(){return{name:(S.myName.trim()||ROLE[S.role]).slice(0,12),role:S.role,cfg:{outfit:S.me.outfit,color:S.me.color,hair:S.me.hair,face:S.me.face||'',skin:S.me.skin||''}}}
 async function createRoom(){const net=await getNet();const code=genCode();const photos=[];for(const m of S.media)if(m.type==='photo')photos.push(await shrink(m.el,960,.78));
   const settings={venue:S.venue,taller:S.taller,diff:S.diff,music:S.music==='file'?'march':S.music,vows:S.vows,photos,host:myId};
   await net.set(`rooms/${code}/settings`,settings);await net.set(`rooms/${code}/state`,{status:'lobby'});joinRoom(code)}
@@ -702,7 +761,8 @@ const TITLES={venue:'어디서 결혼할까요?',charL:'왼 꾸미기',charR:'�
 let flow='solo',step=0;
 const swHTML=(key,kind,list)=>`<div class="sw" data-${kind}="${key}">${list.map(([n,c])=>`<button data-v="${c}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('')}${kind==='color'?`<label title="직접 고르기"><input type="color" data-custom="${key}" aria-label="옷 색 직접 고르기"></label>`:''}</div>`;
 function charHTML(key){const c=S[key];return `${key==='me'?`<h3>이름</h3><input id="myName" maxlength="12" placeholder="결혼식에서 보일 이름" value="${esc(S.myName)}">`:''}
-  <h3>얼굴</h3><div class="facebox"><div class="face" id="face${key}" style="${c.face?`background-image:url(${c.face})`:''}">${c.face?'':'얼굴'}</div><div><span class="btn pri">얼굴 사진 넣기<input type="file" accept="image/*" data-face="${key}"></span><p class="hint">얼굴이 가운데 오게 자른 사진이 예뻐요</p></div></div>
+  <h3>얼굴</h3><div class="facebox"><canvas class="facecv" id="fc${key}" data-fc="${key}" width="240" height="240" aria-label="얼굴 미리보기"></canvas><div><span class="btn pri">얼굴 사진 넣기<input type="file" accept="image/*" data-face="${key}"></span><p class="hint" id="fs${key}">셀카나 전신 사진도 괜찮아요. 얼굴을 찾아 배경을 지우고 크기를 맞춰줘요</p></div></div>
+  <div class="fedit" id="fe${key}" ${FE[key]?'':'hidden'}><label>크기 <input type="range" min="0.4" max="3" step="0.01" value="${FE[key]?FE[key].z:1}" data-zoom="${key}" aria-label="얼굴 크기"></label><label><input type="checkbox" data-bg="${key}" ${FE[key]&&FE[key].bg?'checked':''} ${FE[key]&&FE[key].mask?'':'disabled'}> 배경 지우기</label><span class="hint" style="margin:0;width:100%">미리보기를 손가락으로 끌어서 얼굴 위치를 맞춰요</span></div>
   <h3>의상</h3><div class="seg" data-outfit="${key}"><button data-v="tux">턱시도</button><button data-v="dress">드레스</button></div>
   <h3>옷 색</h3>${swHTML(key,'color',CLOTH)}<h3>머리색</h3>${swHTML(key,'hair',HAIR)}`}
 function stepHTML(id){
@@ -736,7 +796,7 @@ function stepFocus(){const id=FLOWS[flow][step];const a=id==='charL'?AV.get('L')
 function resetSetupCam(){const f=stepFocus(),k=K(),id=FLOWS[flow][step],near=['charL','charR','me'].includes(id);cam.position.set(f.x+(near?.6:.9),f.y+.55,f.z+(near?2.3:3.4)*k);ctl.target.copy(f);ctl.update();view='free'}
 function showStep(i){step=i;const ids=FLOWS[flow],id=ids[i];$('#steps').innerHTML=stepHTML(id);$('#stepT').textContent=id==='charL'?(S.names.L.trim()||'왼')+' 꾸미기':id==='charR'?(S.names.R.trim()||'른')+' 꾸미기':TITLES[id];
   $('#dots').innerHTML=ids.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');$('#prev').style.visibility=i?'visible':'hidden';$('#next').textContent=i<ids.length-1?'다음':flow==='solo'?'입장 시작':flow==='host'?'방 만들기':'입장하기';
-  $('#steps').scrollTop=0;if(id==='media')renderMedia();syncUI();resetSetupCam()}
+  $('#steps').scrollTop=0;if(id==='media')renderMedia();$$('[data-fc]').forEach(c=>facePreview(c.dataset.fc));syncUI();resetSetupCam()}
 function startWizard(f){flow=f;mode='setup';if(MP&&f==='solo')MP=null;stopMusic(0);stopRec();pauseVids();paused=false;dlg.visible=false;
   $('#title').hidden=true;$('#hud').hidden=true;$('#snap').hidden=true;$('#end').hidden=true;$('#setup').hidden=false;$('#resetv').hidden=false;
   buildVenue(MP?MP.settings.venue||'in':S.venue);env.visible=true;sunset.visible=false;silhouette(false);venueBg();setDim(1);scrLight.intensity=0;fade.material.opacity=0;drawIdle();doors.forEach(d=>d.p.rotation.y=0);
@@ -761,11 +821,12 @@ $('#setup').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   else if(b.closest('#music')){S.music=b.closest('.card').dataset.v;if(S.music==='file')$('#musicIn').click()}
   else if(b.dataset.rm!=null){const m=S.media.splice(+b.dataset.rm,1)[0];if(m){if(m.el.remove)m.el.remove();URL.revokeObjectURL(m.url)}renderMedia()}
   syncUI()});
-$('#setup').addEventListener('input',e=>{const t=e.target;if(t.dataset.custom){S[t.dataset.custom].color=t.value;refresh(t.dataset.custom);syncUI()}
+$('#setup').addEventListener('input',e=>{const t=e.target;if(t.dataset.zoom){const fe=FE[t.dataset.zoom];if(fe){fe.z=+t.value;faceOut(t.dataset.zoom)}return}if(t.dataset.custom){S[t.dataset.custom].color=t.value;refresh(t.dataset.custom);syncUI()}
   if(t.id==='nL'||t.id==='nR'){S.names[t.id==='nL'?'L':'R']=t.value;drawIdle()}if(t.id==='myName')S.myName=t.value;
   if(t.id==='vmc')S.vows.mc=t.value;if(t.id==='vL')S.vows.L=t.value;if(t.id==='vR')S.vows.R=t.value});
 $('#setup').addEventListener('change',async e=>{const t=e.target;
-  if(t.dataset.face){const k=t.dataset.face,f=t.files[0];if(!f)return;try{S[k].face=await faceData(f);refresh(k);const fc=$('#face'+k);fc.style.backgroundImage=`url(${S[k].face})`;fc.textContent=''}catch(er){toast('사진을 읽지 못했어요')}t.value=''}
+  if(t.dataset.face){const k=t.dataset.face,f=t.files[0];if(!f)return;t.value='';try{await faceLoad(k,f)}catch(er){toast('사진을 읽지 못했어요')}}
+  if(t.dataset.bg){const e=FE[t.dataset.bg];if(e){e.bg=t.checked;faceOut(t.dataset.bg)}}
   if(t.id==='mediaIn'){const files=[...t.files].filter(f=>flow!=='host'||f.type.startsWith('image'));const room=8-S.media.length;if(files.length>room)toast(`최대 8개까지라 ${room}개만 넣었어요`);files.slice(0,room).forEach(addMedia);t.value=''}
   if(t.id==='musicIn'){const f=t.files[0];if(!f)return;if(userAudio)userAudio.pause();userAudio=new Audio();userAudio.src=URL.createObjectURL(f);userAudio.preload='auto';userSrc=null;if($('#fileName'))$('#fileName').textContent=f.name;S.music='file';syncUI()}});
 function addMedia(f){const url=URL.createObjectURL(f);if(f.type.startsWith('video')){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=url;const m={type:'video',el:v,url,dur:8};v.onloadedmetadata=()=>{m.dur=v.duration||8;renderMedia()};$('#vids').appendChild(v);S.media.push(m)}else{const img=new Image();img.src=url;S.media.push({type:'photo',el:img,url})}renderMedia()}
@@ -775,7 +836,7 @@ function renderMedia(){const l=$('#mediaList');if(!l)return;const list=flow==='h
 // ---------- loop ----------
 let tAll=0;const clock=new T.Clock();
 function tick(dt){tAll+=dt;
-  for(const a of AV.values())if(a.bub){a.bubT-=dt;if(a.bubT<=0){a.P.g.remove(a.bub);a.bub.material.map.dispose();a.bub=null}}
+  for(const a of AV.values())if(a.bub){a.bubT-=dt;if(a.bubT<=0){dropSprite(a.bub);a.bub=null;if(a.tag)a.tag.visible=!silOn}}
   if(mode==='setup'){for(const a of AV.values())animChar(a.P,0,0,tAll);const tg=stepFocus();if(view==='free'){const d=tg.clone().sub(ctl.target);cam.position.add(d.multiplyScalar(.08));ctl.target.add(d);ctl.update()}return}
   if(mode==='lobby'){tickLobby(dt);if(view==='free'){const d=cc.clone().add(new T.Vector3(0,.9,0)).sub(ctl.target);cam.position.add(d);ctl.target.add(d);ctl.update()}placeDlg(innerWidth<600?210:150);return}
   if(mode==='show'){if(MP)ceT=(MP.net.now()-mpStartAt)/1000;else if(!paused)ceT+=dt;
