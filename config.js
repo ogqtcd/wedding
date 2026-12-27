@@ -3,14 +3,14 @@
 // 비워두면(null) 혼자 꾸미기만 돼요.
 window.FIREBASE_CONFIG = null;
 
-/* 예시 (Firebase 콘솔에서 복사한 값으로 바꿔 주세요)
+
 window.FIREBASE_CONFIG = {
-  apiKey: "AIza....",
-  authDomain: "my-wedding-1234.firebaseapp.com",
-  databaseURL: "https://my-wedding-1234-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "my-wedding-1234",
-  storageBucket: "my-wedding-1234.appspot.com",
-  messagingSenderId: "1234567890",
-  appId: "1:1234567890:web:abcdef"
+  apiKey: "AIzaSyBAjQUS23R-eXfuAdTOzIloHJng5m10fHI",
+  authDomain: "wedding-4280e.firebaseapp.com",
+  databaseURL: "https://wedding-4280e-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "wedding-4280e",
+  storageBucket: "wedding-4280e.firebasestorage.app",
+  messagingSenderId: "577502704833",
+  appId: "1:577502704833:web:b2a6e66150ae79dff01040"
 };
-*/
+
