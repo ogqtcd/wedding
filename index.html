@@ -41,13 +41,13 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 #title .inner{position:relative;z-index:2}
 #title small{display:block;margin-top:18px;color:#9a7884;font-size:13px}
 #invited{background:#fffd;border-radius:16px;padding:10px 16px;margin:0 auto 16px;color:var(--deep);width:max-content;max-width:90vw}
+#title h1{margin-bottom:34px}
 </style>
 <div id="title">
   <div class="ring"></div><div class="ring b"></div>
   <div class="inner">
     <div class="ko">우리의 결혼식</div>
     <h1>Our Wedding Day</h1>
-    <p>최애와 함께, 내 씨피와 함께 올리는 나만의 결혼식</p>
     <div id="invited" hidden></div>
     <div class="ctas">
       <button class="cta" id="go" disabled>준비 중…</button>
@@ -384,14 +384,16 @@ const RCOL={L:'#c8577a',R:'#9a6cc4',mc:'#5b7fc7',guest:'#8a6a75'};
 function makeTag(text,role){const c=document.createElement('canvas'),g=c.getContext('2d'),fs=30;g.font=`700 ${fs}px "Gowun Batang"`;const w=Math.ceil(g.measureText(text).width)+44,h=52;c.width=w;c.height=h;g.font=`700 ${fs}px "Gowun Batang"`;
   g.fillStyle='rgba(255,250,247,.92)';g.strokeStyle=RCOL[role]||RCOL.guest;g.lineWidth=2.5;g.beginPath();g.roundRect?g.roundRect(2,2,w-4,h-4,(h-4)/2):g.rect(2,2,w-4,h-4);g.fill();g.stroke();
   g.fillStyle=RCOL[role]||RCOL.guest;g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+1);return screenSprite(c,.42,5)}
-function bubbleSprite(text,name,role){const c=document.createElement('canvas'),g=c.getContext('2d'),fs=36,nf=24,col=RCOL[role]||RCOL.guest;g.font=`${fs}px "Gowun Batang"`;const lines=wrap(g,text,470).slice(0,3);g.font=`700 ${nf}px "Gowun Batang"`;const nw=g.measureText(name).width;g.font=`${fs}px "Gowun Batang"`;
-  const w=Math.ceil(Math.max(nw+40,...lines.map(l=>g.measureText(l).width)))+52,h=lines.length*48+66,tail=20;c.width=w+8;c.height=h+tail+6;g.translate(4,2);
-  g.shadowColor='rgba(120,50,70,.18)';g.shadowBlur=8;const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#fdeef2');g.fillStyle=gr;
-  const path=()=>{g.beginPath();const r=24;g.moveTo(r,0);g.lineTo(w-r,0);g.quadraticCurveTo(w,0,w,r);g.lineTo(w,h-r);g.quadraticCurveTo(w,h,w-r,h);g.lineTo(w/2+12,h);g.lineTo(w/2,h+tail);g.lineTo(w/2-12,h);g.lineTo(r,h);g.quadraticCurveTo(0,h,0,h-r);g.lineTo(0,r);g.quadraticCurveTo(0,0,r,0);g.closePath()};
-  path();g.fill();g.shadowBlur=0;g.strokeStyle=col;g.lineWidth=2.5;g.stroke();
-  g.strokeStyle='rgba(201,164,106,.55)';g.lineWidth=1;g.beginPath();g.roundRect?g.roundRect(6,6,w-12,h-12,19):g.rect(6,6,w-12,h-12);g.stroke();
-  g.fillStyle=col;g.font=`700 ${nf}px "Gowun Batang"`;g.textAlign='center';g.fillText('♡ '+name,w/2,36);
-  g.fillStyle='#4a3040';g.font=`${fs}px "Gowun Batang"`;lines.forEach((l,i)=>g.fillText(l,w/2,82+i*48));return screenSprite(c,.42,6)}
+const ROSE='#d98ba3';
+function rr(g,x,y,w,h,r){g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)}
+function frame(g,x,y,w,h){g.shadowColor='rgba(150,70,100,.22)';g.shadowBlur=14;g.fillStyle='#ffffff';rr(g,x,y,w,h,6);g.fill();g.shadowBlur=0;
+  g.strokeStyle=ROSE;g.lineWidth=2;rr(g,x+5,y+5,w-10,h-10,3);g.stroke();g.lineWidth=.8;rr(g,x+10,y+10,w-20,h-20,2);g.stroke()}
+function flourish(g,cx,y,half,len){g.strokeStyle=ROSE;g.lineWidth=1.2;for(const d of[-1,1]){g.beginPath();g.moveTo(cx+d*(half+12),y);g.lineTo(cx+d*(half+12+len),y);g.stroke();g.fillStyle=ROSE;g.beginPath();g.arc(cx+d*(half+12+len+5),y,2.5,0,7);g.fill()}}
+function bubbleSprite(text,name,role){const c=document.createElement('canvas'),g=c.getContext('2d'),fs=34,nf=23,col=RCOL[role]||RCOL.guest;g.font=`${fs}px "Gowun Batang"`;const lines=wrap(g,text,470).slice(0,3);const tw=Math.max(...lines.map(l=>g.measureText(l).width));g.font=`700 ${nf}px "Gowun Batang"`;const nw=g.measureText(name).width;
+  const w=Math.ceil(Math.max(tw+64,nw+140)),h=lines.length*46+80;c.width=w+24;c.height=h+40;const cx=c.width/2;
+  frame(g,12,10,w,h);g.textAlign='center';g.fillStyle=col;g.font=`700 ${nf}px "Gowun Batang"`;g.fillText(name,cx,46);flourish(g,cx,38,nw/2,22);
+  g.fillStyle='#4a2c3a';g.font=`${fs}px "Gowun Batang"`;lines.forEach((l,i)=>g.fillText(l,cx,92+i*46));
+  g.fillStyle=ROSE;heartPath(g,cx,h+14,20);return screenSprite(c,.42,6)}
 function wrap(g,text,maxW){const out=[];let cur='';for(const ch of[...text]){if(g.measureText(cur+ch).width>maxW&&cur){const sp=cur.lastIndexOf(' ');if(sp>cur.length*.5){out.push(cur.slice(0,sp));cur=cur.slice(sp+1)+ch}else{out.push(cur);cur=ch}}else cur+=ch}if(cur)out.push(cur);return out}
 
 // avatars
@@ -434,11 +436,10 @@ const SPK={mc:'#5b7fc7',L:'#c8577a',R:'#a77bd0',guest:'#8a6a75'};
 let dKey='';
 function heartPath(g,x,y,s){g.beginPath();g.moveTo(x,y+s*.35);g.bezierCurveTo(x,y,x-s*.5,y,x-s*.5,y+s*.35);g.bezierCurveTo(x-s*.5,y+s*.65,x,y+s*.8,x,y+s);g.bezierCurveTo(x,y+s*.8,x+s*.5,y+s*.65,x+s*.5,y+s*.35);g.bezierCurveTo(x+s*.5,y,x,y,x,y+s*.35);g.fill()}
 function drawDlg(name,role,text,done,blinkOn){const k=name+'|'+text+'|'+done+'|'+blinkOn;if(k===dKey)return;dKey=k;dg.clearRect(0,0,DW,DH);const col=RCOL[role]||RCOL.guest;
-  dg.shadowColor='rgba(90,40,60,.22)';dg.shadowBlur=20;const gr=dg.createLinearGradient(0,52,0,DH);gr.addColorStop(0,'rgba(255,255,255,.97)');gr.addColorStop(1,'rgba(253,236,241,.97)');dg.fillStyle=gr;dg.beginPath();dg.roundRect?dg.roundRect(16,52,DW-32,DH-68,30):dg.rect(16,52,DW-32,DH-68);dg.fill();dg.shadowBlur=0;dg.strokeStyle=col;dg.lineWidth=3;dg.stroke();
-  dg.strokeStyle='rgba(201,164,106,.6)';dg.lineWidth=1.5;dg.beginPath();dg.roundRect?dg.roundRect(28,64,DW-56,DH-92,22):dg.rect(28,64,DW-56,DH-92);dg.stroke();
-  dg.font='700 36px "Gowun Batang"';const nw=dg.measureText(name).width+56;dg.fillStyle=col;dg.beginPath();dg.roundRect?dg.roundRect(60,20,nw,62,31):dg.rect(60,20,nw,62);dg.fill();dg.fillStyle='#fff';dg.textBaseline='middle';dg.fillText(name,88,52);
-  dg.font='54px "Gowun Batang"';dg.fillStyle='#4a3a40';dg.textBaseline='alphabetic';wrap(dg,text,DW-150).slice(0,3).forEach((l,i)=>dg.fillText(l,70,152+i*66));
-  if(done&&blinkOn){dg.fillStyle=col;heartPath(dg,DW-76,DH-64,26)}dTex.needsUpdate=true}
+  frame(dg,24,30,DW-48,DH-48);dg.lineWidth=2;
+  dg.textBaseline='middle';dg.textAlign='center';dg.font='700 36px "Gowun Batang"';const nw=dg.measureText(name).width;dg.fillStyle=col;dg.fillText(name,DW/2,84);flourish(dg,DW/2,84,nw/2+6,90);
+  dg.font='50px "Gowun Batang"';dg.fillStyle='#4a2c3a';const ls=wrap(dg,text,DW-170).slice(0,3),gap=58,top=196-(ls.length-1)*gap/2;ls.forEach((l,i)=>dg.fillText(l,DW/2,top+i*gap));
+  if(done&&blinkOn){dg.fillStyle=ROSE;heartPath(dg,DW-72,DH-68,24)}dg.textAlign='left';dg.textBaseline='alphabetic';dTex.needsUpdate=true}
 function placeDlg(bottomPx){const d=.5,h=2*d*Math.tan(cam.fov*Math.PI/360),w=h*cam.aspect,bw=Math.min(w*.95,h*1.25);dlg.scale.set(bw,bw,1);dlg.position.set(0,-h/2+bw*(DH/DW)/2+h*(bottomPx/innerHeight),-d)}
 
 // ---------- film ----------
